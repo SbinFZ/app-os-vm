@@ -1,0 +1,475 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1E4047A529D65C91D8B976A9 /* UKSystemMonitorView.m in Sources */ = {isa = PBXBuildFile; fileRef = F6D2FDD253F9713E98E6CD6E /* UKSystemMonitorView.m */; };
+		22BEA0FEF8C99D2A76CD23B9 /* SceneDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = FEEA982591845E01E392537F /* SceneDelegate.m */; };
+		3A2FC36BCCFEFFB5A9C5A556 /* UKVT100Screen.m in Sources */ = {isa = PBXBuildFile; fileRef = CFB2B191C6689E82E8087C9B /* UKVT100Screen.m */; };
+		3DB5FD61B864DCECDCEB2075 /* AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 3211F67947DEFC7F1A6C99A5 /* AppDelegate.m */; };
+		454548FC4F5D13090D4F3610 /* datadisk.kwsparse in Resources */ = {isa = PBXBuildFile; fileRef = 35FF2FFBDC9E55E87397C5BB /* datadisk.kwsparse */; };
+		59C5F30ACF96BB1AC3B1C06B /* UKKernelBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = DBAD86A32E518D27815D61B2 /* UKKernelBridge.m */; };
+		5CDDF5728C4FDF7C1961F179 /* UKFramebufferView.m in Sources */ = {isa = PBXBuildFile; fileRef = 49DB39EA2FB7E83418D02827 /* UKFramebufferView.m */; };
+		630AFE61736826FDB90340A0 /* unkernel.initrd in Resources */ = {isa = PBXBuildFile; fileRef = B9ED1D9BF841D0EEA14B045A /* unkernel.initrd */; };
+		95DBFFE7FAC67CE4EDFACD27 /* UKDesktopViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 82B81DBB1C5F5E3446DCAA51 /* UKDesktopViewController.m */; };
+		A2B951C0F99249C7AD19C671 /* UKFileManagerView.m in Sources */ = {isa = PBXBuildFile; fileRef = 0D1C9BF829436D70D0A6055E /* UKFileManagerView.m */; };
+		A3451B8FAE9C45572065825D /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = B78A63FD193F7D3D9EA4F80E /* main.m */; };
+		ADFBF24F303DF859D98B6E2D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2091BD9B455BD5E8231126D2 /* Assets.xcassets */; };
+		C4EE07EE3BBC07F1ECCF126E /* UKWindowView.m in Sources */ = {isa = PBXBuildFile; fileRef = 8EF772751011DABB22A78113 /* UKWindowView.m */; };
+		CC12BCA7EC7AFEDE7651C9D0 /* debian.erofs in Resources */ = {isa = PBXBuildFile; fileRef = CD5CD80A0F19961FC740B59B /* debian.erofs */; };
+		D8F9BC0EB6C28285DDABDFBB /* UKTerminalView.m in Sources */ = {isa = PBXBuildFile; fileRef = B3266513111B76CCB5422EBE /* UKTerminalView.m */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		044F845DE07BE6C9E8175760 /* SceneDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SceneDelegate.h; sourceTree = "<group>"; };
+		0D1C9BF829436D70D0A6055E /* UKFileManagerView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = UKFileManagerView.m; sourceTree = "<group>"; };
+		17078E787688F0351BDEB81C /* UKKernelBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UKKernelBridge.h; sourceTree = "<group>"; };
+		2091BD9B455BD5E8231126D2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		3211F67947DEFC7F1A6C99A5 /* AppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AppDelegate.m; sourceTree = "<group>"; };
+		35FF2FFBDC9E55E87397C5BB /* datadisk.kwsparse */ = {isa = PBXFileReference; path = datadisk.kwsparse; sourceTree = "<group>"; };
+		49DB39EA2FB7E83418D02827 /* UKFramebufferView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = UKFramebufferView.m; sourceTree = "<group>"; };
+		4C03FC5D4E5FE291E63C6E74 /* UKFramebufferView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UKFramebufferView.h; sourceTree = "<group>"; };
+		4FA726B83CB8349FF46C8714 /* UKWindowView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UKWindowView.h; sourceTree = "<group>"; };
+		82478E8B6BCB4A79B09F0847 /* UnkernelDebian.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = UnkernelDebian.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		82B81DBB1C5F5E3446DCAA51 /* UKDesktopViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = UKDesktopViewController.m; sourceTree = "<group>"; };
+		8EF772751011DABB22A78113 /* UKWindowView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = UKWindowView.m; sourceTree = "<group>"; };
+		A16A7F80D86DFE0F762C9165 /* UKVT100Screen.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UKVT100Screen.h; sourceTree = "<group>"; };
+		A85F345E3DE5D0123C1E759E /* AppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppDelegate.h; sourceTree = "<group>"; };
+		AE2795F1195CE22DF06DB1E6 /* UKSystemMonitorView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UKSystemMonitorView.h; sourceTree = "<group>"; };
+		B3266513111B76CCB5422EBE /* UKTerminalView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = UKTerminalView.m; sourceTree = "<group>"; };
+		B78A63FD193F7D3D9EA4F80E /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
+		B9ED1D9BF841D0EEA14B045A /* unkernel.initrd */ = {isa = PBXFileReference; path = unkernel.initrd; sourceTree = "<group>"; };
+		BCE4EA80E83AC93985204E28 /* UKDesktopViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UKDesktopViewController.h; sourceTree = "<group>"; };
+		CD5CD80A0F19961FC740B59B /* debian.erofs */ = {isa = PBXFileReference; path = debian.erofs; sourceTree = "<group>"; };
+		CFB2B191C6689E82E8087C9B /* UKVT100Screen.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = UKVT100Screen.m; sourceTree = "<group>"; };
+		D9B7D35AF500D6D0A8A14376 /* UKTerminalView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UKTerminalView.h; sourceTree = "<group>"; };
+		DBAD86A32E518D27815D61B2 /* UKKernelBridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = UKKernelBridge.m; sourceTree = "<group>"; };
+		F50353DCC57589F3B18E901C /* UKFileManagerView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UKFileManagerView.h; sourceTree = "<group>"; };
+		F6D2FDD253F9713E98E6CD6E /* UKSystemMonitorView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = UKSystemMonitorView.m; sourceTree = "<group>"; };
+		FEEA982591845E01E392537F /* SceneDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SceneDelegate.m; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		29CFC8163A620461F88C8521 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				86AE5502628661703E0EA804 /* App */,
+				2C3D20DDA359A51E7C9F4775 /* Core */,
+				EB9F723FE916DE6298DA98DE /* Desktop */,
+				AA0ECAD8513AE39E64463DD0 /* Terminal */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		2C3D20DDA359A51E7C9F4775 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				17078E787688F0351BDEB81C /* UKKernelBridge.h */,
+				DBAD86A32E518D27815D61B2 /* UKKernelBridge.m */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		600CE825F357612513F8BC7A /* assets */ = {
+			isa = PBXGroup;
+			children = (
+				35FF2FFBDC9E55E87397C5BB /* datadisk.kwsparse */,
+				CD5CD80A0F19961FC740B59B /* debian.erofs */,
+				B9ED1D9BF841D0EEA14B045A /* unkernel.initrd */,
+			);
+			path = assets;
+			sourceTree = "<group>";
+		};
+		6744E45B9F08B4BECEF524D8 = {
+			isa = PBXGroup;
+			children = (
+				600CE825F357612513F8BC7A /* assets */,
+				A7E41C8E6BCCF10D52295BD4 /* Resources */,
+				29CFC8163A620461F88C8521 /* Sources */,
+				8F1EC602138211A9D517317B /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		86AE5502628661703E0EA804 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				A85F345E3DE5D0123C1E759E /* AppDelegate.h */,
+				3211F67947DEFC7F1A6C99A5 /* AppDelegate.m */,
+				B78A63FD193F7D3D9EA4F80E /* main.m */,
+				044F845DE07BE6C9E8175760 /* SceneDelegate.h */,
+				FEEA982591845E01E392537F /* SceneDelegate.m */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		8F1EC602138211A9D517317B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				82478E8B6BCB4A79B09F0847 /* UnkernelDebian.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A7E41C8E6BCCF10D52295BD4 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				2091BD9B455BD5E8231126D2 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		AA0ECAD8513AE39E64463DD0 /* Terminal */ = {
+			isa = PBXGroup;
+			children = (
+				D9B7D35AF500D6D0A8A14376 /* UKTerminalView.h */,
+				B3266513111B76CCB5422EBE /* UKTerminalView.m */,
+				A16A7F80D86DFE0F762C9165 /* UKVT100Screen.h */,
+				CFB2B191C6689E82E8087C9B /* UKVT100Screen.m */,
+			);
+			path = Terminal;
+			sourceTree = "<group>";
+		};
+		EB9F723FE916DE6298DA98DE /* Desktop */ = {
+			isa = PBXGroup;
+			children = (
+				BCE4EA80E83AC93985204E28 /* UKDesktopViewController.h */,
+				82B81DBB1C5F5E3446DCAA51 /* UKDesktopViewController.m */,
+				F50353DCC57589F3B18E901C /* UKFileManagerView.h */,
+				0D1C9BF829436D70D0A6055E /* UKFileManagerView.m */,
+				4C03FC5D4E5FE291E63C6E74 /* UKFramebufferView.h */,
+				49DB39EA2FB7E83418D02827 /* UKFramebufferView.m */,
+				AE2795F1195CE22DF06DB1E6 /* UKSystemMonitorView.h */,
+				F6D2FDD253F9713E98E6CD6E /* UKSystemMonitorView.m */,
+				4FA726B83CB8349FF46C8714 /* UKWindowView.h */,
+				8EF772751011DABB22A78113 /* UKWindowView.m */,
+			);
+			path = Desktop;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		96E162D83BDD7FB06E35538C /* UnkernelDebian */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2072162B1C52497F6DA89BA3 /* Build configuration list for PBXNativeTarget "UnkernelDebian" */;
+			buildPhases = (
+				362010B88EB02F09E0DBB670 /* Sources */,
+				E7C21C1ED76C0FF72B6D296E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = UnkernelDebian;
+			packageProductDependencies = (
+			);
+			productName = UnkernelDebian;
+			productReference = 82478E8B6BCB4A79B09F0847 /* UnkernelDebian.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C4B3AF1FCB5BD2E1A9E2438F /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					96E162D83BDD7FB06E35538C = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = EF21FEC8FE020396DD22C6CD /* Build configuration list for PBXProject "UnkernelDebian" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 6744E45B9F08B4BECEF524D8;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 8F1EC602138211A9D517317B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				96E162D83BDD7FB06E35538C /* UnkernelDebian */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E7C21C1ED76C0FF72B6D296E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ADFBF24F303DF859D98B6E2D /* Assets.xcassets in Resources */,
+				454548FC4F5D13090D4F3610 /* datadisk.kwsparse in Resources */,
+				CC12BCA7EC7AFEDE7651C9D0 /* debian.erofs in Resources */,
+				630AFE61736826FDB90340A0 /* unkernel.initrd in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		362010B88EB02F09E0DBB670 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3DB5FD61B864DCECDCEB2075 /* AppDelegate.m in Sources */,
+				22BEA0FEF8C99D2A76CD23B9 /* SceneDelegate.m in Sources */,
+				95DBFFE7FAC67CE4EDFACD27 /* UKDesktopViewController.m in Sources */,
+				A2B951C0F99249C7AD19C671 /* UKFileManagerView.m in Sources */,
+				5CDDF5728C4FDF7C1961F179 /* UKFramebufferView.m in Sources */,
+				59C5F30ACF96BB1AC3B1C06B /* UKKernelBridge.m in Sources */,
+				1E4047A529D65C91D8B976A9 /* UKSystemMonitorView.m in Sources */,
+				D8F9BC0EB6C28285DDABDFBB /* UKTerminalView.m in Sources */,
+				3A2FC36BCCFEFFB5A9C5A556 /* UKVT100Screen.m in Sources */,
+				C4EE07EE3BBC07F1ECCF126E /* UKWindowView.m in Sources */,
+				A3451B8FAE9C45572065825D /* main.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		1BB558F4312EB68D07CAAD39 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_DEBUG_DYLIB = NO;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/lib",
+				);
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/lib/device",
+				);
+				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/lib/sim",
+				);
+				OTHER_CFLAGS = (
+					"-DWASM_RT_USE_MMAP=0",
+					"-DWASM_RT_MEMCHECK_BOUNDS_CHECK=1",
+					"-DWASM_RT_STACK_DEPTH_COUNT=1",
+					"-DWASM_RT_MAX_CALL_STACK_DEPTH=100000000",
+					"-DWASM_RT_SKIP_SIGNAL_RECOVERY=1",
+				);
+				OTHER_LDFLAGS = (
+					"-lunkernel",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.unkernel.debian.ios;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		2FE339C7EFB5804E05B2BA62 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_DEBUG_DYLIB = NO;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/lib",
+				);
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/lib/device",
+				);
+				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/lib/sim",
+				);
+				OTHER_CFLAGS = (
+					"-DWASM_RT_USE_MMAP=0",
+					"-DWASM_RT_MEMCHECK_BOUNDS_CHECK=1",
+					"-DWASM_RT_STACK_DEPTH_COUNT=1",
+					"-DWASM_RT_MAX_CALL_STACK_DEPTH=100000000",
+					"-DWASM_RT_SKIP_SIGNAL_RECOVERY=1",
+				);
+				OTHER_LDFLAGS = (
+					"-lunkernel",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.unkernel.debian.ios;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		53B4066FCE4EB25C9B51DC6B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		7D35CD7D36AE28BFBDCAC3BC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2072162B1C52497F6DA89BA3 /* Build configuration list for PBXNativeTarget "UnkernelDebian" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2FE339C7EFB5804E05B2BA62 /* Debug */,
+				1BB558F4312EB68D07CAAD39 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EF21FEC8FE020396DD22C6CD /* Build configuration list for PBXProject "UnkernelDebian" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7D35CD7D36AE28BFBDCAC3BC /* Debug */,
+				53B4066FCE4EB25C9B51DC6B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = C4B3AF1FCB5BD2E1A9E2438F /* Project object */;
+}

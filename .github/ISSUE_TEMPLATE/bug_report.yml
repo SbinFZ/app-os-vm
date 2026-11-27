@@ -1,0 +1,42 @@
+name: Bug Report
+description: Report a crash, kernel panic, driver issue, or UI layout bug
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue with **app-os-vm (UnkernelDebian)**!
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Target Environment
+      options:
+        - iOS Simulator (arm64)
+        - Physical iPhone
+        - Physical iPad
+    validations:
+      required: true
+  - type: input
+    id: ios_version
+    attributes:
+      label: iOS / iPadOS Version & Xcode Version
+      placeholder: "e.g., iOS 18.2 / iOS 26.5 / Xcode 16+"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: How can we reproduce the issue?
+      placeholder: |
+        1. Launch UnkernelDebian
+        2. Open Terminal / Framebuffer / File Manager
+        3. Run command ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Kernel / Console Output or Crash Backtrace
+      render: shell

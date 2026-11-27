@@ -1,0 +1,27 @@
+# Xcode & DerivedData
+build/
+DerivedData/
+*.xcworkspace
+!*.xcodeproj/project.xcworkspace
+xcuserdata/
+*.moved-aside
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Unused / temporary assets
+assets/alpine.erofs
+assets/unkernel.datadisk
+assets/AppIcon-1024.png
+assets/BootSplash.png
+*.tmp
+
+# Large prebuilt static archives & rootfs image (generated/fetched by ./scripts/build_libunkernel.sh)
+lib/sim/libunkernel.a
+lib/device/libunkernel.a
+assets/debian.erofs

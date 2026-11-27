@@ -1,0 +1,36 @@
+name: iOS Build & Static Analysis
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-simulator:
+    name: Build UnkernelDebian (iOS Simulator arm64)
+    runs-on: macos-15
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install WABT & XcodeGen
+        run: brew install wabt xcodegen
+
+      - name: Build libunkernel.a if not present
+        run: |
+          if [ ! -f lib/sim/libunkernel.a ]; then
+            ./scripts/build_libunkernel.sh
+          fi
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Compile for iOS Simulator
+        run: |
+          xcodebuild -project UnkernelDebian.xcodeproj \
+            -scheme UnkernelDebian \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO \
+            build

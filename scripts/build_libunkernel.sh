@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# ==============================================================================
+# build_libunkernel.sh
+# Downloads missing OS rootfs assets (debian.erofs) and transpiles
+# assets/unkernel.wasm into 8 C shards via WABT wasm2c, compiling static
+# libraries for both iOS Simulator (lib/sim/libunkernel.a) and physical
+# iOS devices (lib/device/libunkernel.a).
+# ==============================================================================
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WASM_FILE="${ROOT_DIR}/assets/unkernel.wasm"
+WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/unkernel_w2c.XXXXXX")"
+trap 'rm -rf "${WORK_DIR}"' EXIT
+
+mkdir -p "${ROOT_DIR}/assets"
+
+for asset in unkernel.wasm unkernel.initrd debian.erofs datadisk.kwsparse; do
+  if [[ ! -f "${ROOT_DIR}/assets/${asset}" ]]; then
+    echo "Downloading ${asset} from https://unkernel.dev/${asset} ..."
+    curl -fL "https://unkernel.dev/${asset}" -o "${ROOT_DIR}/assets/${asset}"
+  fi
+done
+
+if ! command -v wasm2c >/dev/null 2>&1; then
+  echo "Error: wasm2c not found. Install WABT via: brew install wabt" >&2
+  exit 1
+fi
+
+echo "[1/4] Running wasm2c --num-outputs=8 on unkernel.wasm ..."
+wasm2c "${WASM_FILE}" -n unkernel --num-outputs=8 -o "${WORK_DIR}/unkernel.c"
+
+cp "${WORK_DIR}/unkernel.h" "${WORK_DIR}/unkernel-impl.h" "${ROOT_DIR}/lib/"
+
+COMMON_FLAGS=(
+  -O1
+  -std=gnu11
+  -w
+  -I"${ROOT_DIR}/lib"
+  -I"${WORK_DIR}"
+  -DWASM_RT_USE_MMAP=0
+  -DWASM_RT_MEMCHECK_BOUNDS_CHECK=1
+  -DWASM_RT_STACK_DEPTH_COUNT=1
+  -DWASM_RT_MAX_CALL_STACK_DEPTH=100000000
+  -DWASM_RT_SKIP_SIGNAL_RECOVERY=1
+)
+
+build_arch_lib() {
+  local sdk="$1"
+  local target="$2"
+  local out_dir="$3"
+  local obj_dir="${WORK_DIR}/obj_${sdk}"
+  mkdir -p "${obj_dir}" "${out_dir}"
+
+  local sdk_path
+  sdk_path="$(xcrun --sdk "${sdk}" --show-sdk-path)"
+
+  echo "Compiling runtime & 8 C shards for ${sdk} (${target}) ..."
+  for src in "${ROOT_DIR}/lib/wasm-rt-impl.c" "${ROOT_DIR}/lib/wasm-rt-mem-impl.c"; do
+    local base
+    base="$(basename "${src}" .c)"
+    xcrun --sdk "${sdk}" clang -target "${target}" -isysroot "${sdk_path}" \
+      "${COMMON_FLAGS[@]}" -c "${src}" -o "${obj_dir}/${base}.o" &
+  done
+
+  for i in {0..7}; do
+    xcrun --sdk "${sdk}" clang -target "${target}" -isysroot "${sdk_path}" \
+      "${COMMON_FLAGS[@]}" -c "${WORK_DIR}/unkernel_${i}.c" -o "${obj_dir}/unkernel_${i}.o" &
+  done
+  wait
+
+  libtool -static -o "${out_dir}/libunkernel.a" "${obj_dir}"/*.o
+  ls -lh "${out_dir}/libunkernel.a"
+}
+
+echo "[2/4] Building iOS Simulator static library (lib/sim/libunkernel.a) ..."
+build_arch_lib "iphonesimulator" "arm64-apple-ios16.0-simulator" "${ROOT_DIR}/lib/sim"
+
+echo "[3/4] Building iOS Device static library (lib/device/libunkernel.a) ..."
+build_arch_lib "iphoneos" "arm64-apple-ios16.0" "${ROOT_DIR}/lib/device"
+
+echo "[4/4] Done! Static libraries are ready in lib/sim and lib/device."
