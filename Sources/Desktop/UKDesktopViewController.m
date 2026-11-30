@@ -888,7 +888,10 @@
             [self.terminalView runCommandInActiveTab:@"neofetch"];
         });
 
-        // 2. Run automated verification suite and write Documents/autotest_report.txt
+        // 2. Run automated verification suite when --autotest is passed (or UK_AUTOTEST=1)
+        NSArray<NSString *> *bootArgs = [NSProcessInfo processInfo].arguments;
+        NSDictionary<NSString *, NSString *> *env = [NSProcessInfo processInfo].environment;
+        if ([bootArgs containsObject:@"--autotest"] || [env[@"UK_AUTOTEST"] isEqualToString:@"1"]) {
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1800 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
             NSString *verifyCmd =
                 @"echo '=== AUTOTEST START ===' && "
@@ -912,6 +915,7 @@
                 [report writeToFile:reportPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
             }];
         });
+        }
 
         NSArray<NSString *> *args = [NSProcessInfo processInfo].arguments;
         if ([args containsObject:@"--demo-commands"]) {

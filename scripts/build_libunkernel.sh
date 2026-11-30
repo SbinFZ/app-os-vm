@@ -4,7 +4,8 @@ set -euo pipefail
 # ==============================================================================
 # build_libunkernel.sh
 # Downloads missing OS rootfs assets (debian.erofs, unkernel.wasm, initrd) from
-# upstream pithings/unkernel release v0.3.0-261129-61519ce and transpiles
+# upstream pithings/unkernel release v0.3.0-261129-61519ce, injects the custom
+# /kw/layer guest desktop & utilities from guest/, and transpiles
 # assets/unkernel.wasm into 8 C shards via WABT wasm2c, compiling static
 # libraries for both iOS Simulator (lib/sim/libunkernel.a) and physical
 # iOS devices (lib/device/libunkernel.a).
@@ -29,9 +30,10 @@ if [[ ! -f "${ROOT_DIR}/assets/debian.erofs" ]]; then
   curl -fL "${RELEASE_BASE}/debian.erofs" -o "${ROOT_DIR}/assets/debian.erofs"
 fi
 
-if [[ ! -f "${ROOT_DIR}/assets/unkernel.initrd" ]]; then
-  echo "Extracting unkernel.initrd from custom section of assets/unkernel.wasm ..."
-  python3 -I - "${WASM_FILE}" "${ROOT_DIR}/assets/unkernel.initrd" <<'PY'
+if [[ "${1:-}" == "--rebuild-initrd" ]] || [[ ! -f "${ROOT_DIR}/assets/unkernel.initrd" ]]; then
+  echo "Building customized assets/unkernel.initrd (upstream initrd + guest/layer overlay) ..."
+  RAW_INITRD="${WORK_DIR}/base.initrd"
+  python3 -I - "${WASM_FILE}" "${RAW_INITRD}" <<'PY'
 import sys
 wasm_path, out_path = sys.argv[1], sys.argv[2]
 with open(wasm_path, "rb") as f:
@@ -58,6 +60,29 @@ while pos < len(data):
             break
     pos = sec_end
 PY
+
+  if command -v zig >/dev/null 2>&1 && [[ -f "${ROOT_DIR}/guest/src/uk_fb_desktop.c" ]]; then
+    echo "Compiling guest arm64 binaries (uk-fb-desktop, sysbench-lite) via zig cc ..."
+    mkdir -p "${ROOT_DIR}/guest/layer/usr/local/bin"
+    zig cc -target aarch64-linux-musl -O2 -s -static \
+      "${ROOT_DIR}/guest/src/uk_fb_desktop.c" \
+      -o "${ROOT_DIR}/guest/layer/usr/local/bin/uk-fb-desktop"
+    zig cc -target aarch64-linux-musl -O2 -s -static \
+      "${ROOT_DIR}/guest/src/sysbench_lite.c" \
+      -o "${ROOT_DIR}/guest/layer/usr/local/bin/sysbench-lite"
+    chmod +x "${ROOT_DIR}/guest/layer/usr/local/bin/uk-fb-desktop" \
+             "${ROOT_DIR}/guest/layer/usr/local/bin/sysbench-lite"
+  fi
+
+  INITRD_STAGE="${WORK_DIR}/initrd_root"
+  mkdir -p "${INITRD_STAGE}"
+  (cd "${INITRD_STAGE}" && cpio -idmu < "${RAW_INITRD}" 2>/dev/null)
+  if [[ -d "${ROOT_DIR}/guest/layer" ]]; then
+    mkdir -p "${INITRD_STAGE}/kw/layer"
+    cp -R "${ROOT_DIR}/guest/layer/." "${INITRD_STAGE}/kw/layer/"
+  fi
+  (cd "${INITRD_STAGE}" && find . -print | cpio -o -H newc --quiet > "${ROOT_DIR}/assets/unkernel.initrd")
+  ls -lh "${ROOT_DIR}/assets/unkernel.initrd"
 fi
 
 if ! command -v wasm2c >/dev/null 2>&1; then

@@ -1,0 +1,33 @@
+#!/bin/sh
+case "$1" in
+  list|"")
+    echo "=== Debian 13 (Trixie) Pre-Installed & BusyBox App Suite ==="
+    echo "  [GUI /dev/fb0]  uk-fb-desktop (Monitor / 2048 / Paint / Calc), glimmer"
+    echo "  [Runtimes]      bash, bun, node, npm, uv, claude, opencode, fx"
+    echo "  [Editors/TUI]   vim.tiny, vi, htop, tmux, less, watch, top, microcom"
+    echo "  [Utilities]     busybox (305 applets), neofetch, fastfetch, sysbench-lite"
+    echo "  [Math/Hex/File] bc, dc, tree, xxd, hexdump, unzip, bzip2, xzcat, sha256sum"
+    echo "  [Network]       ip, ifconfig, ping, wget, nc, whois, traceroute, httpd, apt"
+    ;;
+  install)
+    shift
+    if [ -z "$1" ]; then
+      echo "Usage: pkg install <package-name>"
+      exit 1
+    fi
+    for p in "$@"; do
+      if command -v "$p" >/dev/null 2>&1; then
+        echo "[pkg] '$p' is already installed at $(command -v "$p")"
+      elif /run/kw-lower/bin/busybox --list | grep -qx "$p"; then
+        ln -sf /run/kw-lower/bin/busybox "/usr/local/bin/$p"
+        echo "[pkg] Linked BusyBox applet '$p' -> /usr/local/bin/$p"
+      else
+        echo "[pkg] Fetching '$p' via apt-get over eth0 NAT..."
+        apt-get update && apt-get install -y "$p"
+      fi
+    done
+    ;;
+  *)
+    echo "Usage: pkg [list | install <pkg>]"
+    ;;
+esac

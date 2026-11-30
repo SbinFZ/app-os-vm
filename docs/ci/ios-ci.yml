@@ -1,14 +1,16 @@
-name: iOS Build & Static Analysis
+name: Build iOS IPA & Simulator CI
 
 on:
   push:
     branches: [ "main" ]
+    tags: [ "v*" ]
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
-  build-simulator:
-    name: Build UnkernelDebian (iOS Simulator arm64)
+  build-ios-ipa:
+    name: Build UnkernelDebian.ipa & Verify Simulator
     runs-on: macos-15
     steps:
       - name: Checkout Repository
@@ -17,20 +19,32 @@ jobs:
       - name: Install WABT & XcodeGen
         run: brew install wabt xcodegen
 
-      - name: Build libunkernel.a if not present
-        run: |
-          if [ ! -f lib/sim/libunkernel.a ]; then
-            ./scripts/build_libunkernel.sh
-          fi
+      - name: Build libunkernel.a & Fetch Debian 13 Rootfs
+        run: ./scripts/build_libunkernel.sh
 
-      - name: Generate Xcode Project
-        run: xcodegen generate
+      - name: Build Unsigned iOS IPA (build/UnkernelDebian.ipa)
+        run: ./scripts/build_ipa.sh
 
-      - name: Compile for iOS Simulator
+      - name: Verify iOS Simulator Build (arm64)
         run: |
           xcodebuild -project UnkernelDebian.xcodeproj \
             -scheme UnkernelDebian \
             -sdk iphonesimulator \
             -configuration Debug \
+            -derivedDataPath ./build_sim \
             CODE_SIGNING_ALLOWED=NO \
             build
+
+      - name: Upload UnkernelDebian.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: UnkernelDebian-iOS-IPA
+          path: build/UnkernelDebian.ipa
+          if-no-files-found: error
+
+      - name: Publish GitHub Release on Tag Push
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/UnkernelDebian.ipa
+          generate_release_notes: true

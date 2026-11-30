@@ -62,21 +62,37 @@
 
 ## 🚀 快速构建与真机安装
 
+### 方式一：本地一键打包 `UnkernelDebian.ipa`（支持 AltStore / SideStore / Sideloadly / TrollStore / 爱思自签）
+
 ```bash
 # 1. 安装依赖工具
 brew install wabt xcodegen
 
-# 2. 生成静态库（若尚未生成）并生成 Xcode 工程
+# 2. 一键拉取根文件系统、编译静态库并生成 build/UnkernelDebian.ipa（默认免签名包，适合自签工具安装）
+./scripts/build_ipa.sh
+
+# 若使用自己的 Apple Developer Team ID 自动签名打包：
+DEVELOPMENT_TEAM="YOUR_TEAM_ID" BUNDLE_ID="com.yourname.unkernel" ./scripts/build_ipa.sh
+```
+
+### 方式二：Fork 仓库使用 GitHub Actions 云端自动编译 `.ipa`（无需本地 Mac）
+
+1. 点击右上角 **Fork** 本仓库到您自己的 GitHub 账号下。
+2. 进入仓库顶部的 **Actions** 页面，选择 **Build iOS IPA & Simulator CI** 工作流并点击 **Run workflow**（或向 `main` 分支推送任意提交）。
+3. 构建完成后，在任务底部的 **Artifacts** 区域直接下载 **`UnkernelDebian-iOS-IPA`**（内含 `UnkernelDebian.ipa`），即可用自签工具安装至手机。
+
+### 方式三：iOS 模拟器运行或数据线直装真机
+
+```bash
+# 生成静态库与 Xcode 工程
 ./scripts/build_libunkernel.sh
 xcodegen generate
 
-# 3. 编译并在 iOS 模拟器中运行
+# 在 iOS 模拟器中编译并启动
 xcodebuild -project UnkernelDebian.xcodeproj -scheme UnkernelDebian -sdk iphonesimulator -derivedDataPath ./build CODE_SIGNING_ALLOWED=NO build
 xcrun simctl install booted ./build/Build/Products/Debug-iphonesimulator/UnkernelDebian.app
 xcrun simctl launch booted dev.unkernel.debian.ios
 ```
-
-如需安装至真机，只需在 `project.yml` 的 `DEVELOPMENT_TEAM` 填入您的 Apple Developer Team ID，重新执行 `xcodegen generate` 后即可通过 Xcode 或 `xcrun devicectl` 一键安装到 iPhone / iPad。
 
 ---
 

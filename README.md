@@ -140,8 +140,14 @@ Inspired by the core architecture of [unkernel.dev](https://unkernel.dev/), whic
 | `Sources/Desktop/UKFramebufferView.h/.m` | Real-time `/dev/fb0` (`XRGB8888`) display renderer + `evdev` touch/mouse/keyboard pad |
 | `Sources/Desktop/UKFileManagerView.h/.m` | Visual Debian filesystem explorer powered by asynchronous `vsock` `PIPES` commands |
 | `Sources/Desktop/UKSystemMonitorView.h/.m` | Real-time Linux kernel & process telemetry monitor (`uname`, `uptime`, `free`, `ps`) |
+| `Sources/Core/UKNetStack.h/.m` | User-space SLIRP NAT virtual network stack (`eth0` `10.0.2.15/24`, ARP, DHCP, ICMP, UDP/DNS, TCP NAT) |
 | `Sources/App/SceneDelegate.h/.m` | `UIWindowSceneDelegate` lifecycle support (compatible with iOS 16 through iOS 27+) |
-| `scripts/build_libunkernel.sh` | Automated pipeline to transpile `assets/unkernel.wasm` via `wasm2c` and compile `libunkernel.a` for Simulator and Device |
+| `guest/src/uk_fb_desktop.c` | Full-screen Debian 13 (Trixie) `/dev/fb0` graphical multi-window desktop environment + 1:1 `evdev` tablet cursor |
+| `guest/src/sysbench_lite.c` | Native Linux `aarch64` CPU & memory bandwidth benchmark utility |
+| `guest/layer/` | Custom `/kw/layer` overlay scripts (`neofetch`, `pkg`, `busybox` 305-applet symlink, `/etc/profile.d/kw-path.sh`) |
+| `scripts/build_libunkernel.sh` | Automated pipeline to fetch `debian.erofs`, inject `guest/layer` into `unkernel.initrd`, and compile `libunkernel.a` |
+| `scripts/build_ipa.sh` | One-command `.ipa` packager producing `build/UnkernelDebian.ipa` (unsigned for AltStore/SideStore/TrollStore or Team-signed) |
+| `.github/workflows/build-ipa.yml` | GitHub Actions workflow that builds and uploads `UnkernelDebian.ipa` automatically on every push or manual trigger |
 
 ---
 
@@ -184,7 +190,28 @@ xcrun simctl install booted ./build/Build/Products/Debug-iphonesimulator/Unkerne
 xcrun simctl launch booted dev.unkernel.debian.ios
 ```
 
-### 4. Install on a Physical iPhone / iPad / 安装到真机 (iPhone 15 Pro Max 等)
+### 4. Build `.ipa` & Install on Physical iPhone / iPad / 编译 `.ipa` 与安装真机
+
+#### Option A: One-Command Local `.ipa` Build (AltStore / SideStore / Sideloadly / TrollStore)
+
+```bash
+# Builds libunkernel.a (if needed), compiles Release-iphoneos, and packages build/UnkernelDebian.ipa:
+./scripts/build_ipa.sh
+
+# Or build a signed IPA with your Apple Developer Team ID:
+DEVELOPMENT_TEAM="YOUR_TEAM_ID" BUNDLE_ID="com.yourname.unkernel" ./scripts/build_ipa.sh
+```
+
+The resulting `build/UnkernelDebian.ipa` can be installed directly via **AltStore**, **SideStore**, **Sideloadly**, **TrollStore**, or **Xcode Devices**.
+
+#### Option B: Cloud `.ipa` Build via GitHub Actions (No Local Mac Required)
+
+1. **Fork** this repository on GitHub.
+2. Open the **Actions** tab in your forked repository and select **Build iOS IPA & Simulator CI**.
+3. Click **Run workflow** (or push any commit to `main`).
+4. Once completed, download **`UnkernelDebian-iOS-IPA`** (`UnkernelDebian.ipa`) from the workflow run's **Artifacts** section and sideload it onto your device.
+
+#### Option C: Direct USB / Wi-Fi Install via Xcode / `xcrun devicectl`
 
 1. Open `UnkernelDebian.xcodeproj` in Xcode (or set `DEVELOPMENT_TEAM: "YOUR_TEAM_ID"` in `project.yml` and run `xcodegen generate`).
 2. Connect your iPhone/iPad and run:
