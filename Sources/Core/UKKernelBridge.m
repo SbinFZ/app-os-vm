@@ -1153,6 +1153,11 @@ u64 w2c_unkernel_wasm_driver_input_read(struct w2c_unkernel* u, u64 buf, u64 max
         g_input_head += take;
         if (g_input_head == g_input_tail) {
             g_input_head = g_input_tail = 0;
+        } else if (g_input_head >= 256) {
+            size_t rem = g_input_tail - g_input_head;
+            memmove(&g_input_q[0], &g_input_q[g_input_head], rem * sizeof(uk_input_ev_t));
+            g_input_head = 0;
+            g_input_tail = rem;
         }
     }
     pthread_mutex_unlock(&g_lock);
@@ -1655,8 +1660,10 @@ static void queue_input_event_locked(uint16_t dev, uint16_t type, uint16_t code,
 - (void)sendTabletMoveNormalizedX:(CGFloat)nx normalizedY:(CGFloat)ny {
     pthread_mutex_lock(&g_lock);
     if (g_input_mask & 4) {
-        int32_t ax = (int32_t)MAX(0, MIN(32767, (int)(nx * 32767.0)));
-        int32_t ay = (int32_t)MAX(0, MIN(32767, (int)(ny * 32767.0)));
+        CGFloat cx = MAX(0.0, MIN(1.0, nx));
+        CGFloat cy = MAX(0.0, MIN(1.0, ny));
+        int32_t ax = (int32_t)MAX(0, MIN(32767, (int)floor(cx * 32768.0)));
+        int32_t ay = (int32_t)MAX(0, MIN(32767, (int)floor(cy * 32768.0)));
         if (g_input_tail < UK_MAX_INPUT_EVS - 3) {
             g_input_q[g_input_tail++] = (uk_input_ev_t){ 2, 3, 0, 0, ax }; // EV_ABS, ABS_X
             g_input_q[g_input_tail++] = (uk_input_ev_t){ 2, 3, 1, 0, ay }; // EV_ABS, ABS_Y

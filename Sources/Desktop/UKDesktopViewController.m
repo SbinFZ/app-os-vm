@@ -480,8 +480,9 @@
     [_monitorWindow.contentContainer addSubview:_systemMonitorView];
     [_workspaceView addSubview:_monitorWindow];
 
-    _allWindows = @[_terminalWindow, _displayWindow, _filesWindow, _monitorWindow];
-    [self showAndFocusWindow:_terminalWindow];
+    _terminalWindow.hidden = YES;
+    _allWindows = @[_displayWindow, _terminalWindow, _filesWindow, _monitorWindow];
+    [self showAndFocusWindow:_displayWindow];
 }
 
 - (void)viewDidLayoutSubviews {
@@ -510,24 +511,22 @@
 }
 
 - (void)adaptWindowsToWorkspaceSize:(CGSize)ws isLandscape:(BOOL)isLandscape {
-    _desktopIconsStack.hidden = NO;
-    CGFloat leftPad = 78.0;
-    CGFloat availW = MAX(240.0, ws.width - leftPad - 8.0);
-    CGFloat availH = MAX(220.0, ws.height - 12.0);
+    // Keep the workspace clean so the Debian 13 (/dev/fb0) Graphical Desktop fills the screen with 1:1 touch precision
+    _desktopIconsStack.hidden = YES;
+    CGFloat availW = MAX(260.0, ws.width - 8.0);
+    CGFloat availH = MAX(220.0, ws.height - 8.0);
+
+    _displayWindow.frame = CGRectMake(4, 4, availW, availH);
+    _displayWindow.isMaximized = YES;
 
     if (isLandscape) {
-        CGFloat halfW = (availW - 8.0) / 2.0;
-        _displayWindow.frame  = CGRectMake(leftPad, 6, halfW, availH);
-        _terminalWindow.frame = CGRectMake(leftPad + halfW + 8.0, 6, halfW, availH);
-        _filesWindow.frame    = CGRectMake(leftPad + 24, 20, availW * 0.85, availH * 0.88);
-        _monitorWindow.frame  = CGRectMake(leftPad + 36, 28, availW * 0.85, availH * 0.88);
+        _terminalWindow.frame = CGRectMake(48, 24, availW * 0.82, availH * 0.84);
+        _filesWindow.frame    = CGRectMake(64, 32, availW * 0.80, availH * 0.82);
+        _monitorWindow.frame  = CGRectMake(80, 40, availW * 0.80, availH * 0.82);
     } else {
-        CGFloat topH = floor(availH * 0.44);
-        CGFloat botH = availH - topH - 8.0;
-        _displayWindow.frame  = CGRectMake(leftPad, 6, availW, topH);
-        _terminalWindow.frame = CGRectMake(leftPad, 6 + topH + 8.0, availW, botH);
-        _filesWindow.frame    = CGRectMake(leftPad, 14, availW, availH * 0.88);
-        _monitorWindow.frame  = CGRectMake(leftPad, 22, availW, availH * 0.88);
+        _terminalWindow.frame = CGRectMake(8, 28, availW - 8, availH * 0.78);
+        _filesWindow.frame    = CGRectMake(8, 36, availW - 8, availH * 0.78);
+        _monitorWindow.frame  = CGRectMake(8, 44, availW - 8, availH * 0.78);
     }
     for (UKWindowView *win in _allWindows) {
         win.restoredFrame = win.frame;
@@ -535,17 +534,13 @@
 }
 
 - (void)toggleShowDesktop {
-    _showingCleanDesktop = !_showingCleanDesktop;
-    [UIView animateWithDuration:0.22 animations:^{
-        for (UKWindowView *w in self.allWindows) {
-            if (self.showingCleanDesktop) {
-                w.hidden = YES;
-            } else if (w == self.displayWindow || w == self.terminalWindow) {
-                w.hidden = NO;
-                w.isMinimized = NO;
-            }
-        }
-    }];
+    _terminalWindow.hidden = YES;
+    _filesWindow.hidden = YES;
+    _monitorWindow.hidden = YES;
+    [self showAndFocusWindow:_displayWindow];
+    CGSize ws = _workspaceView.bounds.size;
+    _displayWindow.frame = CGRectMake(4, 4, ws.width - 8, ws.height - 8);
+    _displayWindow.isMaximized = YES;
 }
 
 - (void)openQuadWorkspace {
