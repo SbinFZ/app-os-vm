@@ -8,6 +8,9 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-ios-ipa:
     name: Build UnkernelDebian.ipa & Verify Simulator
@@ -17,12 +20,12 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install WABT & XcodeGen
-        run: brew install wabt xcodegen
+        run: HOMEBREW_NO_AUTO_UPDATE=1 brew install wabt xcodegen
 
       - name: Build libunkernel.a & Fetch Debian 13 Rootfs
         run: ./scripts/build_libunkernel.sh
 
-      - name: Build Unsigned iOS IPA (build/UnkernelDebian.ipa)
+      - name: Build Ad-Hoc Signed iOS IPA (build/UnkernelDebian.ipa)
         run: ./scripts/build_ipa.sh
 
       - name: Verify iOS Simulator Build (arm64)

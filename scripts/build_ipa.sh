@@ -7,8 +7,8 @@ set -euo pipefail
 #
 # Usage:
 #   ./scripts/build_ipa.sh
-#     -> Builds an unsigned IPA ready for AltStore, SideStore, Sideloadly,
-#        TrollStore, or third-party signing tools.
+#     -> Builds an ad-hoc pseudo-signed IPA ready for AltStore, SideStore,
+#        Sideloadly, TrollStore, or third-party signing tools.
 #
 #   DEVELOPMENT_TEAM="YOUR_TEAM_ID" BUNDLE_ID="com.yourname.unkernel" ./scripts/build_ipa.sh
 #     -> Builds an Apple Developer signed IPA using automatic provisioning.
@@ -43,6 +43,7 @@ if [[ -n "${TEAM_ID}" ]]; then
     -scheme UnkernelDebian \
     -configuration "${CONFIGURATION}" \
     -sdk iphoneos \
+    -destination "generic/platform=iOS" \
     -derivedDataPath "${BUILD_DIR}" \
     DEVELOPMENT_TEAM="${TEAM_ID}" \
     PRODUCT_BUNDLE_IDENTIFIER="${BUNDLE_ID}" \
@@ -54,6 +55,7 @@ else
     -scheme UnkernelDebian \
     -configuration "${CONFIGURATION}" \
     -sdk iphoneos \
+    -destination "generic/platform=iOS" \
     -derivedDataPath "${BUILD_DIR}" \
     PRODUCT_BUNDLE_IDENTIFIER="${BUNDLE_ID}" \
     CODE_SIGN_IDENTITY="" \
@@ -74,9 +76,9 @@ rm -rf "${BUILD_DIR}/Payload" "${BUILD_DIR}/UnkernelDebian.ipa"
 mkdir -p "${BUILD_DIR}/Payload"
 cp -R "${APP_PATH}" "${BUILD_DIR}/Payload/UnkernelDebian.app"
 
-if [[ -z "${TEAM_ID}" ]] && command -v ldid >/dev/null 2>&1; then
-  echo "      Applying ad-hoc pseudo-signature with ldid -S ..."
-  ldid -S "${BUILD_DIR}/Payload/UnkernelDebian.app/UnkernelDebian" || true
+if [[ -z "${TEAM_ID}" ]]; then
+  echo "      Applying ad-hoc signature (Signature=adhoc) for TrollStore & sideloaders ..."
+  /usr/bin/codesign --force --deep --sign - --timestamp=none "${BUILD_DIR}/Payload/UnkernelDebian.app"
 fi
 
 (cd "${BUILD_DIR}" && ditto -c -k --norsrc --keepParent Payload UnkernelDebian.ipa)

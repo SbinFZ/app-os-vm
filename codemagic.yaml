@@ -1,0 +1,16 @@
+workflows:
+  ios-unsigned-ipa:
+    name: Build UnkernelDebian iOS IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install WABT and XcodeGen
+        script: |
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install wabt xcodegen
+      - name: Build libunkernel.a and Package UnkernelDebian.ipa
+        script: |
+          ./scripts/build_ipa.sh
+    artifacts:
+      - build/UnkernelDebian.ipa
