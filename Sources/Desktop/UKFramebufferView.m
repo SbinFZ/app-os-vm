@@ -81,7 +81,7 @@
 
     UIButton *launchGlimmerBtn = [UIButton buttonWithType:UIButtonTypeSystem];
     launchGlimmerBtn.translatesAutoresizingMaskIntoConstraints = NO;
-    [launchGlimmerBtn setTitle:@"🎮 启动 Glimmer Meadow (/dev/fb0 图形游戏)" forState:UIControlStateNormal];
+    [launchGlimmerBtn setTitle:@"🖥 启动 Debian 图形桌面 (Monitor / 2048 / 画板 / 计算器)" forState:UIControlStateNormal];
     launchGlimmerBtn.titleLabel.font = [UIFont systemFontOfSize:13 weight:UIFontWeightBold];
     [launchGlimmerBtn setTitleColor:[UIColor colorWithRed:0.05 green:0.07 blue:0.10 alpha:1.0] forState:UIControlStateNormal];
     launchGlimmerBtn.backgroundColor = [UIColor colorWithRed:0.25 green:0.78 blue:0.98 alpha:1.0];
@@ -92,7 +92,7 @@
 
     UIButton *launchPatternBtn = [UIButton buttonWithType:UIButtonTypeSystem];
     launchPatternBtn.translatesAutoresizingMaskIntoConstraints = NO;
-    [launchPatternBtn setTitle:@"🌈 运行 Framebuffer SMPTE 彩条自检" forState:UIControlStateNormal];
+    [launchPatternBtn setTitle:@"🎮 启动 Glimmer 3D 渲染器 (/dev/fb0)" forState:UIControlStateNormal];
     launchPatternBtn.titleLabel.font = [UIFont systemFontOfSize:12.5 weight:UIFontWeightSemibold];
     [launchPatternBtn setTitleColor:[UIColor colorWithRed:0.45 green:0.85 blue:0.98 alpha:1.0] forState:UIControlStateNormal];
     launchPatternBtn.backgroundColor = [UIColor colorWithRed:0.12 green:0.18 blue:0.28 alpha:1.0];
@@ -178,11 +178,11 @@
 }
 
 - (void)launchGlimmer {
-    [[UKKernelBridge sharedBridge] execCommand:@"glimmer --no-sound" completion:^(NSString *out, NSString *err, int code) {}];
+    [[UKKernelBridge sharedBridge] execCommand:@"killall glimmer 2>/dev/null; pgrep -x uk-fb-desktop >/dev/null || (nohup /usr/local/bin/uk-fb-desktop >/dev/null 2>&1 &)" completion:^(NSString *out, NSString *err, int code) {}];
 }
 
 - (void)launchTestPattern {
-    [[UKKernelBridge sharedBridge] execCommand:@"glimmer --test 5 --no-sound" completion:^(NSString *out, NSString *err, int code) {}];
+    [[UKKernelBridge sharedBridge] execCommand:@"killall uk-fb-desktop 2>/dev/null; nohup glimmer --no-sound >/dev/null 2>&1 &" completion:^(NSString *out, NSString *err, int code) {}];
 }
 
 - (void)padButtonDown:(UIButton *)sender {

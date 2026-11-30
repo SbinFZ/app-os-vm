@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		19A1DBC6BE6DDDE68404924A /* UKNetStack.m in Sources */ = {isa = PBXBuildFile; fileRef = 04245AD19A21972A2FE239E6 /* UKNetStack.m */; };
 		1E4047A529D65C91D8B976A9 /* UKSystemMonitorView.m in Sources */ = {isa = PBXBuildFile; fileRef = F6D2FDD253F9713E98E6CD6E /* UKSystemMonitorView.m */; };
 		22BEA0FEF8C99D2A76CD23B9 /* SceneDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = FEEA982591845E01E392537F /* SceneDelegate.m */; };
 		3A2FC36BCCFEFFB5A9C5A556 /* UKVT100Screen.m in Sources */ = {isa = PBXBuildFile; fileRef = CFB2B191C6689E82E8087C9B /* UKVT100Screen.m */; };
@@ -25,6 +26,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		04245AD19A21972A2FE239E6 /* UKNetStack.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = UKNetStack.m; sourceTree = "<group>"; };
 		044F845DE07BE6C9E8175760 /* SceneDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SceneDelegate.h; sourceTree = "<group>"; };
 		0D1C9BF829436D70D0A6055E /* UKFileManagerView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = UKFileManagerView.m; sourceTree = "<group>"; };
 		17078E787688F0351BDEB81C /* UKKernelBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UKKernelBridge.h; sourceTree = "<group>"; };
@@ -44,6 +46,7 @@
 		B78A63FD193F7D3D9EA4F80E /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		B9ED1D9BF841D0EEA14B045A /* unkernel.initrd */ = {isa = PBXFileReference; path = unkernel.initrd; sourceTree = "<group>"; };
 		BCE4EA80E83AC93985204E28 /* UKDesktopViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UKDesktopViewController.h; sourceTree = "<group>"; };
+		C62D68FE67502B026A4A69B0 /* UKNetStack.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UKNetStack.h; sourceTree = "<group>"; };
 		CD5CD80A0F19961FC740B59B /* debian.erofs */ = {isa = PBXFileReference; path = debian.erofs; sourceTree = "<group>"; };
 		CFB2B191C6689E82E8087C9B /* UKVT100Screen.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = UKVT100Screen.m; sourceTree = "<group>"; };
 		D9B7D35AF500D6D0A8A14376 /* UKTerminalView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UKTerminalView.h; sourceTree = "<group>"; };
@@ -70,6 +73,8 @@
 			children = (
 				17078E787688F0351BDEB81C /* UKKernelBridge.h */,
 				DBAD86A32E518D27815D61B2 /* UKKernelBridge.m */,
+				C62D68FE67502B026A4A69B0 /* UKNetStack.h */,
+				04245AD19A21972A2FE239E6 /* UKNetStack.m */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -230,6 +235,7 @@
 				A2B951C0F99249C7AD19C671 /* UKFileManagerView.m in Sources */,
 				5CDDF5728C4FDF7C1961F179 /* UKFramebufferView.m in Sources */,
 				59C5F30ACF96BB1AC3B1C06B /* UKKernelBridge.m in Sources */,
+				19A1DBC6BE6DDDE68404924A /* UKNetStack.m in Sources */,
 				1E4047A529D65C91D8B976A9 /* UKSystemMonitorView.m in Sources */,
 				D8F9BC0EB6C28285DDABDFBB /* UKTerminalView.m in Sources */,
 				3A2FC36BCCFEFFB5A9C5A556 /* UKVT100Screen.m in Sources */,

@@ -190,10 +190,13 @@
         @{@"label": @"/", @"act": @"slash"},
         @{@"label": @"-", @"act": @"dash"},
         @{@"label": @"~", @"act": @"tilde"},
-        @{@"label": @"⚡ uname -a", @"act": @"cmd:uname -a && cat /etc/debian_version"},
+        @{@"label": @"🌀 neofetch", @"act": @"cmd:neofetch"},
+        @{@"label": @"🧰 busybox", @"act": @"cmd:busybox | head -n 18 && echo 'Applets:' $(busybox --list | wc -l)"},
+        @{@"label": @"📦 pkg list", @"act": @"cmd:pkg list"},
+        @{@"label": @"🚀 benchmark", @"act": @"cmd:sysbench-lite"},
+        @{@"label": @"🌐 ip & ping", @"act": @"cmd:ip -4 addr show eth0 && ping -c 2 10.0.2.2"},
         @{@"label": @"📊 htop", @"act": @"cmd:htop"},
         @{@"label": @"🎮 glimmer (fb0)", @"act": @"glimmer"},
-        @{@"label": @"📁 ls -la", @"act": @"cmd:ls -la --color=auto"},
         @{@"label": @"💾 df -h", @"act": @"cmd:df -h && free -m"}
     ];
 

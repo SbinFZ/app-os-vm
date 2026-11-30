@@ -2,6 +2,7 @@
 // Pure C/Objective-C Host Runtime for unkernel.wasm (wasm2c static build)
 
 #import "UKKernelBridge.h"
+#import "UKNetStack.h"
 #include <pthread.h>
 #include <time.h>
 #include <unistd.h>
@@ -158,7 +159,7 @@ typedef struct {
 // 3. Global Kernel State (Single Instance for wasm2c C callbacks)
 // ============================================================================
 
-static w2c_0x24vmlinux0x2Eunstripped g_inst;
+static w2c_unkernel g_inst;
 static wasm_rt_memory_t g_memory;
 static uk_coro_t g_coros[UK_MAX_COROS];
 static uk_coro_t *g_current_coro = NULL;
@@ -196,6 +197,7 @@ typedef struct cow_blk {
 static cow_blk_t *g_cow_table[COW_HASH_SIZE];
 static uint64_t g_datadisk_size = 0;
 static char g_overlay_path[1024] = {0};
+static int g_cow_dirty_since_save = 0;
 
 // Framebuffer (/dev/fb0)
 static uint32_t g_fb_wanted_w = 960;
@@ -278,16 +280,16 @@ static cow_blk_t *cow_lookup(uint64_t blk_idx) {
 static cow_blk_t *cow_get_or_create(uint64_t blk_idx, int mark_dirty) {
     cow_blk_t *b = cow_lookup(blk_idx);
     if (b) {
-        if (mark_dirty && !b->dirty) {
-            b->dirty = 1;
-            g_metrics.cowBlocksModified++;
+        if (mark_dirty) {
+            if (!b->dirty) { b->dirty = 1; g_metrics.cowBlocksModified++; }
+            g_cow_dirty_since_save = 1;
         }
         return b;
     }
     b = (cow_blk_t *)calloc(1, sizeof(cow_blk_t));
     b->blk_idx = blk_idx;
     b->dirty = mark_dirty;
-    if (mark_dirty) g_metrics.cowBlocksModified++;
+    if (mark_dirty) { g_metrics.cowBlocksModified++; g_cow_dirty_since_save = 1; }
     uint32_t h = (uint32_t)((blk_idx * 2654435761ULL) & (COW_HASH_SIZE - 1));
     b->next = g_cow_table[h];
     g_cow_table[h] = b;
@@ -338,7 +340,8 @@ static void cow_load_overlay(const char *path) {
 }
 
 static void cow_save_overlay_locked(void) {
-    if (!g_overlay_path[0]) return;
+    if (!g_overlay_path[0] || !g_cow_dirty_since_save) return;
+    g_cow_dirty_since_save = 0;
     char tmp_path[1060];
     snprintf(tmp_path, sizeof(tmp_path), "%s.tmp", g_overlay_path);
     int fd = open(tmp_path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
@@ -432,8 +435,11 @@ static void vsock_send_open_frame_locked(uk_vsock_conn_t *c) {
     }
 
     if (c->command[0]) {
-        // TLV: ARG "/bin/bash", ARG "-c", ARG command
-        const char *args[3] = { "/bin/bash", "-c", c->command };
+        char wrapped_cmd[768];
+        snprintf(wrapped_cmd, sizeof(wrapped_cmd),
+                 "export PATH=\"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/lib/kw/bin:/run/kw-lower/bin\"; %s",
+                 c->command);
+        const char *args[3] = { "/bin/bash", "-c", wrapped_cmd };
         for (int i = 0; i < 3; i++) {
             uint16_t alen = (uint16_t)strlen(args[i]);
             payload[p++] = (3 | 0x80);
@@ -610,7 +616,7 @@ static void uk_coro_entry_trampoline(void) {
     wasm_rt_call_stack_depth = 0;
     uint64_t prev = g_current_coro->incoming_prev;
     uint64_t next = g_current_coro->task_id;
-    w2c_0x24vmlinux0x2Eunstripped_ret_from_fork(&g_inst, prev, next);
+    w2c_unkernel_ret_from_fork(&g_inst, prev, next);
     abort();
 }
 
@@ -1211,15 +1217,35 @@ u32 w2c_unkernel_wasm_driver_vsock_send(struct w2c_unkernel* u, u64 hdr_ptr, u64
     return 0;
 }
 
-// --- Remaining Stubs (JIT off, Net/Sound/Shm/Virtio off) ---
+// --- Remaining Stubs (JIT off, Net/Sound/Shm/Virtio/Serial/USB/BT/Camera off, ABI v4) ---
 u32 w2c_unkernel_kw_host_jit_caps(struct w2c_unkernel* u) { return 0; }
 u32 w2c_unkernel_kw_host_jit_compile(struct w2c_unkernel* u, u64 a, u64 b, u32 c, u32 d) { return (u32)(-1); }
 void w2c_unkernel_kw_host_jit_free(struct w2c_unkernel* u, u32 slot) {}
 
-u64 w2c_unkernel_wasm_driver_net_init(struct w2c_unkernel* u, u64 mac) { return (u64)(-1LL); }
-u64 w2c_unkernel_wasm_driver_net_recv(struct w2c_unkernel* u, u64 buf, u64 max) { return 0; }
-u64 w2c_unkernel_wasm_driver_net_rx_len(struct w2c_unkernel* u) { return 0; }
-u64 w2c_unkernel_wasm_driver_net_send(struct w2c_unkernel* u, u64 buf, u64 len) { return len; }
+u64 w2c_unkernel_wasm_driver_net_init(struct w2c_unkernel* u, u64 mac) {
+    if (mac + 6 > g_memory.size) return (u64)(-14LL);
+    [[UKNetStack sharedStack] configureWithRaiseIrqBlock:^{
+        pthread_mutex_lock(&g_lock);
+        raise_irq_locked(IRQ_NET);
+        pthread_mutex_unlock(&g_lock);
+    }];
+    [[UKNetStack sharedStack] getMacAddress:mem_ptr(mac)];
+    return 0;
+}
+u64 w2c_unkernel_wasm_driver_net_rx_len(struct w2c_unkernel* u) {
+    return (u64)[[UKNetStack sharedStack] peekRxFrameLength];
+}
+u64 w2c_unkernel_wasm_driver_net_recv(struct w2c_unkernel* u, u64 buf, u64 max) {
+    size_t clamped = (max > 65536ULL) ? 65536U : (size_t)max;
+    if (buf && (buf + clamped > g_memory.size)) return 0;
+    return (u64)[[UKNetStack sharedStack] dequeueRxFrameIntoBuffer:(buf ? mem_ptr(buf) : NULL) maxLength:clamped];
+}
+u64 w2c_unkernel_wasm_driver_net_send(struct w2c_unkernel* u, u64 buf, u64 len) {
+    if (buf && len > 0 && len <= 65536ULL && (buf + len <= g_memory.size)) {
+        [[UKNetStack sharedStack] handleTxFrame:mem_ptr(buf) length:(size_t)len];
+    }
+    return len;
+}
 
 u32 w2c_unkernel_wasm_driver_shm_init(struct w2c_unkernel* u, u32 s) { return (u32)(-19); }
 void w2c_unkernel_wasm_driver_shm_attach(struct w2c_unkernel* u, u32 a, u32 b, u32 c, u64 d, u64 e, u32 f) {}
@@ -1229,7 +1255,39 @@ u32 w2c_unkernel_wasm_driver_shm_request(struct w2c_unkernel* u, u64 buf, u32 ma
 
 u64 w2c_unkernel_wasm_driver_sound_init(struct w2c_unkernel* u) { return (u64)(-19LL); }
 void w2c_unkernel_wasm_driver_sound_event(struct w2c_unkernel* u, u32 e, u32 r, u32 c, u32 f) {}
+void w2c_unkernel_wasm_driver_sound_capture_event(struct w2c_unkernel* u, u32 e, u32 r, u32 c, u32 f) {}
+u64 w2c_unkernel_wasm_driver_sound_read(struct w2c_unkernel* u, u64 buf, u64 bytes) { return 0; }
 u64 w2c_unkernel_wasm_driver_sound_write(struct w2c_unkernel* u, u64 buf, u64 bytes) { return 0; }
+
+u32 w2c_unkernel_wasm_driver_serial_init(struct w2c_unkernel* u) { return (u32)(-19); }
+u32 w2c_unkernel_wasm_driver_serial_open(struct w2c_unkernel* u, u32 port) { return (u32)(-19); }
+void w2c_unkernel_wasm_driver_serial_close(struct w2c_unkernel* u, u32 port) {}
+void w2c_unkernel_wasm_driver_serial_config(struct w2c_unkernel* u, u32 port, u32 baud, u32 cfg) {}
+u32 w2c_unkernel_wasm_driver_serial_read(struct w2c_unkernel* u, u32 port, u64 buf, u32 max) { return 0; }
+u32 w2c_unkernel_wasm_driver_serial_write(struct w2c_unkernel* u, u32 port, u64 buf, u32 len) { return 0; }
+void w2c_unkernel_wasm_driver_serial_set_signals(struct w2c_unkernel* u, u32 port, u32 signals) {}
+u32 w2c_unkernel_wasm_driver_serial_status(struct w2c_unkernel* u, u32 port) { return 0; }
+
+u32 w2c_unkernel_wasm_driver_usb_init(struct w2c_unkernel* u) { return (u32)(-19); }
+u32 w2c_unkernel_wasm_driver_usb_changed(struct w2c_unkernel* u) { return 0; }
+u32 w2c_unkernel_wasm_driver_usb_port(struct w2c_unkernel* u, u32 slot) { return 0; }
+u32 w2c_unkernel_wasm_driver_usb_port_op(struct w2c_unkernel* u, u32 slot, u32 op) { return (u32)(-19); }
+u32 w2c_unkernel_wasm_driver_usb_submit(struct w2c_unkernel* u, u64 ptr) { return (u32)(-19); }
+void w2c_unkernel_wasm_driver_usb_cancel(struct w2c_unkernel* u, u32 id) {}
+u32 w2c_unkernel_wasm_driver_usb_reap(struct w2c_unkernel* u, u64 ptr, u32 max) { return 0; }
+
+u64 w2c_unkernel_wasm_driver_camera_init(struct w2c_unkernel* u) { return (u64)(-19LL); }
+void w2c_unkernel_wasm_driver_camera_stream(struct w2c_unkernel* u, u32 fourcc, u32 w, u32 h, u32 num, u32 den, u32 bitrate, u32 gop) {}
+u64 w2c_unkernel_wasm_driver_camera_frame(struct w2c_unkernel* u, u64 buf, u64 bytes, u64 idp, u64 chunkp) { return 0; }
+
+u32 w2c_unkernel_wasm_driver_bt_init(struct w2c_unkernel* u) { return (u32)(-19); }
+u32 w2c_unkernel_wasm_driver_bt_status(struct w2c_unkernel* u) { return 0; }
+u32 w2c_unkernel_wasm_driver_bt_info(struct w2c_unkernel* u, u32 id) { return (u32)(-19); }
+u32 w2c_unkernel_wasm_driver_bt_open(struct w2c_unkernel* u, u32 id) { return (u32)(-19); }
+void w2c_unkernel_wasm_driver_bt_close(struct w2c_unkernel* u, u32 id) {}
+u32 w2c_unkernel_wasm_driver_bt_send(struct w2c_unkernel* u, u32 id, u64 buf, u32 len) { return (u32)(-19); }
+u32 w2c_unkernel_wasm_driver_bt_rx_len(struct w2c_unkernel* u, u32 id) { return 0; }
+u32 w2c_unkernel_wasm_driver_bt_recv(struct w2c_unkernel* u, u32 id, u64 buf, u32 max) { return 0; }
 
 u32 w2c_unkernel_wasm_driver_virtio_init(struct w2c_unkernel* u, u32 idx) { return 0; }
 void w2c_unkernel_wasm_driver_virtio_config(struct w2c_unkernel* u, u32 d, u32 o, u64 b, u32 l, u32 w) {}
@@ -1365,7 +1423,7 @@ static void *uk_kernel_thread_main(void *arg) {
     g_coros[0].is_main = 1;
     g_current_coro = &g_coros[0];
 
-    wasm2c_0x24vmlinux0x2Eunstripped_instantiate(&g_inst, NULL, NULL, NULL);
+    wasm2c_unkernel_instantiate(&g_inst, NULL, NULL, NULL);
 
     const char *bannerC = (const char *)(g_memory.data + (uint32_t)g_inst.w2c_linux_banner);
     NSString *bannerStr = [[NSString stringWithUTF8String:bannerC ?: ""] stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
@@ -1374,7 +1432,7 @@ static void *uk_kernel_thread_main(void *arg) {
         if (bannerStr.length > 0) b.kernelBanner = bannerStr;
     });
 
-    w2c_0x24vmlinux0x2Eunstripped_0x5Fstart(&g_inst);
+    w2c_unkernel_0x5Fstart(&g_inst);
     return NULL;
 }
 

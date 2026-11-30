@@ -7,6 +7,8 @@
 **iOS / iPadOS 原生 Debian 13 (Trixie) 桌面系统与 Linux 7.3.4 虚拟机**  
 *纯 C/Objective-C 静态编译 · 手写 ARM64 汇编协程切换 · 零 WebView · 零动态 JIT*
 
+[![Community: LINUX DO](https://img.shields.io/badge/Community-LINUX%20DO-FFB000?logo=discourse&logoColor=white)](https://linux.do/)
+
 [**English README**](README.md) · [**动态预览**](#-动态预览) · [**实测截图**](#-实测截图) · [**核心技术揭秘**](#-核心技术揭秘) · [**快速构建与安装**](#-快速构建与真机安装)
 
 </div>
@@ -75,3 +77,10 @@ xcrun simctl launch booted dev.unkernel.debian.ios
 ```
 
 如需安装至真机，只需在 `project.yml` 的 `DEVELOPMENT_TEAM` 填入您的 Apple Developer Team ID，重新执行 `xcodegen generate` 后即可通过 Xcode 或 `xcrun devicectl` 一键安装到 iPhone / iPad。
+
+---
+
+## 🔗 友情链接与社区致谢
+
+- **[LINUX DO - 新的理想型社区](https://linux.do/)**
+- **[unkernel.dev](https://unkernel.dev/)**

@@ -3,7 +3,8 @@ set -euo pipefail
 
 # ==============================================================================
 # build_libunkernel.sh
-# Downloads missing OS rootfs assets (debian.erofs) and transpiles
+# Downloads missing OS rootfs assets (debian.erofs, unkernel.wasm, initrd) from
+# upstream pithings/unkernel release v0.3.0-261129-61519ce and transpiles
 # assets/unkernel.wasm into 8 C shards via WABT wasm2c, compiling static
 # libraries for both iOS Simulator (lib/sim/libunkernel.a) and physical
 # iOS devices (lib/device/libunkernel.a).
@@ -11,24 +12,60 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WASM_FILE="${ROOT_DIR}/assets/unkernel.wasm"
+RELEASE_TAG="v0.3.0-261129-61519ce"
+RELEASE_BASE="https://github.com/pithings/unkernel/releases/download/${RELEASE_TAG}"
 WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/unkernel_w2c.XXXXXX")"
 trap 'rm -rf "${WORK_DIR}"' EXIT
 
 mkdir -p "${ROOT_DIR}/assets"
 
-for asset in unkernel.wasm unkernel.initrd debian.erofs datadisk.kwsparse; do
-  if [[ ! -f "${ROOT_DIR}/assets/${asset}" ]]; then
-    echo "Downloading ${asset} from https://unkernel.dev/${asset} ..."
-    curl -fL "https://unkernel.dev/${asset}" -o "${ROOT_DIR}/assets/${asset}"
-  fi
-done
+if [[ ! -f "${WASM_FILE}" ]]; then
+  echo "Downloading unkernel-up.wasm (${RELEASE_TAG}) -> assets/unkernel.wasm ..."
+  curl -fL "${RELEASE_BASE}/unkernel-up.wasm" -o "${WASM_FILE}"
+fi
+
+if [[ ! -f "${ROOT_DIR}/assets/debian.erofs" ]]; then
+  echo "Downloading debian.erofs (${RELEASE_TAG}) -> assets/debian.erofs ..."
+  curl -fL "${RELEASE_BASE}/debian.erofs" -o "${ROOT_DIR}/assets/debian.erofs"
+fi
+
+if [[ ! -f "${ROOT_DIR}/assets/unkernel.initrd" ]]; then
+  echo "Extracting unkernel.initrd from custom section of assets/unkernel.wasm ..."
+  python3 -I - "${WASM_FILE}" "${ROOT_DIR}/assets/unkernel.initrd" <<'PY'
+import sys
+wasm_path, out_path = sys.argv[1], sys.argv[2]
+with open(wasm_path, "rb") as f:
+    data = f.read()
+pos = 8
+def read_leb(p):
+    res, shift = 0, 0
+    while True:
+        b = data[p]; p += 1
+        res |= (b & 0x7f) << shift
+        if not (b & 0x80): break
+        shift += 7
+    return res, p
+while pos < len(data):
+    sec_id = data[pos]; pos += 1
+    sec_len, pos = read_leb(pos)
+    sec_end = pos + sec_len
+    if sec_id == 0:
+        name_len, p2 = read_leb(pos)
+        name = data[p2:p2+name_len].decode("utf-8", errors="replace")
+        if name == "unkernel.initrd":
+            with open(out_path, "wb") as out:
+                out.write(data[p2+name_len:sec_end])
+            break
+    pos = sec_end
+PY
+fi
 
 if ! command -v wasm2c >/dev/null 2>&1; then
   echo "Error: wasm2c not found. Install WABT via: brew install wabt" >&2
   exit 1
 fi
 
-echo "[1/4] Running wasm2c --num-outputs=8 on unkernel.wasm ..."
+echo "[1/4] Running wasm2c --num-outputs=8 on unkernel.wasm (${RELEASE_TAG}) ..."
 wasm2c "${WASM_FILE}" -n unkernel --num-outputs=8 -o "${WORK_DIR}/unkernel.c"
 
 cp "${WORK_DIR}/unkernel.h" "${WORK_DIR}/unkernel-impl.h" "${ROOT_DIR}/lib/"

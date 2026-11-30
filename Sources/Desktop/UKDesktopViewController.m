@@ -80,6 +80,8 @@
 @property (nonatomic, strong) UIButton *rotateButton;
 @property (nonatomic, strong) UIButton *tileButton;
 @property (nonatomic, strong) UIButton *quadDesktopButton;
+@property (nonatomic, strong) UIButton *showDesktopButton;
+@property (nonatomic, assign) BOOL showingCleanDesktop;
 
 @property (nonatomic, strong) UIView *workspaceView;
 @property (nonatomic, strong) UIStackView *desktopIconsStack;
@@ -186,9 +188,21 @@
     [_telemetryLabel setContentCompressionResistancePriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
     [_topBar addSubview:_telemetryLabel];
 
+    _showDesktopButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    _showDesktopButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [_showDesktopButton setTitle:@"🏠 桌面" forState:UIControlStateNormal];
+    _showDesktopButton.titleLabel.font = [UIFont systemFontOfSize:11.0 weight:UIFontWeightSemibold];
+    [_showDesktopButton setTitleColor:[UIColor colorWithRed:0.98 green:0.82 blue:0.35 alpha:1.0] forState:UIControlStateNormal];
+    _showDesktopButton.backgroundColor = [UIColor colorWithRed:0.24 green:0.18 blue:0.08 alpha:1.0];
+    _showDesktopButton.layer.cornerRadius = 5;
+    _showDesktopButton.contentEdgeInsets = UIEdgeInsetsMake(3, 7, 3, 7);
+    [_showDesktopButton setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    [_showDesktopButton addTarget:self action:@selector(toggleShowDesktop) forControlEvents:UIControlEventTouchUpInside];
+    [_topBar addSubview:_showDesktopButton];
+
     _quadDesktopButton = [UIButton buttonWithType:UIButtonTypeSystem];
     _quadDesktopButton.translatesAutoresizingMaskIntoConstraints = NO;
-    [_quadDesktopButton setTitle:@"❖ 全景桌面" forState:UIControlStateNormal];
+    [_quadDesktopButton setTitle:@"❖ 四窗" forState:UIControlStateNormal];
     _quadDesktopButton.titleLabel.font = [UIFont systemFontOfSize:11.0 weight:UIFontWeightSemibold];
     [_quadDesktopButton setTitleColor:[UIColor colorWithRed:0.45 green:0.90 blue:0.68 alpha:1.0] forState:UIControlStateNormal];
     _quadDesktopButton.backgroundColor = [UIColor colorWithRed:0.10 green:0.22 blue:0.18 alpha:1.0];
@@ -237,10 +251,12 @@
     [_workspaceView addSubview:_desktopIconsStack];
 
     NSArray<NSDictionary *> *desktopShortcuts = @[
-        @{@"title": @"Terminal", @"symbol": @"terminal.fill", @"color": [UIColor colorWithRed:0.20 green:0.75 blue:0.95 alpha:1.0], @"act": @"win:terminal"},
-        @{@"title": @"Display fb0", @"symbol": @"display", @"color": [UIColor colorWithRed:0.65 green:0.45 blue:0.98 alpha:1.0], @"act": @"win:display"},
-        @{@"title": @"Files", @"symbol": @"folder.fill", @"color": [UIColor colorWithRed:0.25 green:0.82 blue:0.62 alpha:1.0], @"act": @"win:files"},
-        @{@"title": @"Monitor", @"symbol": @"waveform.path.ecg", @"color": [UIColor colorWithRed:0.96 green:0.62 blue:0.25 alpha:1.0], @"act": @"win:monitor"},
+        @{@"title": @"GUI 桌面", @"symbol": @"display", @"color": [UIColor colorWithRed:0.65 green:0.45 blue:0.98 alpha:1.0], @"act": @"app:fbdesktop"},
+        @{@"title": @"终端 CLI", @"symbol": @"terminal.fill", @"color": [UIColor colorWithRed:0.20 green:0.75 blue:0.95 alpha:1.0], @"act": @"win:terminal"},
+        @{@"title": @"文件管理", @"symbol": @"folder.fill", @"color": [UIColor colorWithRed:0.25 green:0.82 blue:0.62 alpha:1.0], @"act": @"win:files"},
+        @{@"title": @"系统监控", @"symbol": @"waveform.path.ecg", @"color": [UIColor colorWithRed:0.96 green:0.62 blue:0.25 alpha:1.0], @"act": @"win:monitor"},
+        @{@"title": @"BusyBox", @"symbol": @"shippingbox.fill", @"color": [UIColor colorWithRed:0.98 green:0.78 blue:0.22 alpha:1.0], @"act": @"app:busybox"},
+        @{@"title": @"应用中心", @"symbol": @"square.grid.2x2.fill", @"color": [UIColor colorWithRed:0.35 green:0.85 blue:0.98 alpha:1.0], @"act": @"launcher"},
         @{@"title": @"Glimmer", @"symbol": @"gamecontroller.fill", @"color": [UIColor colorWithRed:0.95 green:0.38 blue:0.58 alpha:1.0], @"act": @"app:glimmer"},
         @{@"title": @"htop", @"symbol": @"chart.bar.xaxis", @"color": [UIColor colorWithRed:0.40 green:0.88 blue:0.45 alpha:1.0], @"act": @"app:htop"}
     ];
@@ -317,7 +333,9 @@
 
         [_bootStatusLabel.leadingAnchor constraintEqualToAnchor:brandLabel.trailingAnchor constant:8],
         [_bootStatusLabel.centerYAnchor constraintEqualToAnchor:_topBar.centerYAnchor],
-        [_bootStatusLabel.trailingAnchor constraintLessThanOrEqualToAnchor:_quadDesktopButton.leadingAnchor constant:-6],
+        [_bootStatusLabel.trailingAnchor constraintLessThanOrEqualToAnchor:_showDesktopButton.leadingAnchor constant:-6],
+        [_showDesktopButton.trailingAnchor constraintEqualToAnchor:_quadDesktopButton.leadingAnchor constant:-5],
+        [_showDesktopButton.centerYAnchor constraintEqualToAnchor:_topBar.centerYAnchor],
 
         [_rotateButton.trailingAnchor constraintEqualToAnchor:_topBar.trailingAnchor constant:-8],
         [_rotateButton.centerYAnchor constraintEqualToAnchor:_topBar.centerYAnchor],
@@ -328,7 +346,7 @@
         [_quadDesktopButton.trailingAnchor constraintEqualToAnchor:_tileButton.leadingAnchor constant:-5],
         [_quadDesktopButton.centerYAnchor constraintEqualToAnchor:_topBar.centerYAnchor],
 
-        [_telemetryLabel.trailingAnchor constraintEqualToAnchor:_quadDesktopButton.leadingAnchor constant:-8],
+        [_telemetryLabel.trailingAnchor constraintEqualToAnchor:_showDesktopButton.leadingAnchor constant:-8],
         [_telemetryLabel.centerYAnchor constraintEqualToAnchor:_topBar.centerYAnchor],
 
         [_workspaceView.topAnchor constraintEqualToAnchor:_topBar.bottomAnchor],
@@ -432,7 +450,7 @@
                                                  iconSymbol:@"display"
                                                       frame:CGRectMake(140, 40, 560, 390)];
     _displayWindow.delegate = self;
-    _displayWindow.hidden = YES;
+    _displayWindow.hidden = NO;
     _framebufferView = [[UKFramebufferView alloc] initWithFrame:_displayWindow.contentContainer.bounds];
     _framebufferView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [_displayWindow.contentContainer addSubview:_framebufferView];
@@ -492,31 +510,42 @@
 }
 
 - (void)adaptWindowsToWorkspaceSize:(CGSize)ws isLandscape:(BOOL)isLandscape {
-    CGFloat leftPad = isLandscape ? 82.0 : 6.0;
-    _desktopIconsStack.hidden = !isLandscape;
-    CGFloat availW = MAX(260.0, ws.width - leftPad - 8.0);
+    _desktopIconsStack.hidden = NO;
+    CGFloat leftPad = 78.0;
+    CGFloat availW = MAX(240.0, ws.width - leftPad - 8.0);
     CGFloat availH = MAX(220.0, ws.height - 12.0);
 
+    if (isLandscape) {
+        CGFloat halfW = (availW - 8.0) / 2.0;
+        _displayWindow.frame  = CGRectMake(leftPad, 6, halfW, availH);
+        _terminalWindow.frame = CGRectMake(leftPad + halfW + 8.0, 6, halfW, availH);
+        _filesWindow.frame    = CGRectMake(leftPad + 24, 20, availW * 0.85, availH * 0.88);
+        _monitorWindow.frame  = CGRectMake(leftPad + 36, 28, availW * 0.85, availH * 0.88);
+    } else {
+        CGFloat topH = floor(availH * 0.44);
+        CGFloat botH = availH - topH - 8.0;
+        _displayWindow.frame  = CGRectMake(leftPad, 6, availW, topH);
+        _terminalWindow.frame = CGRectMake(leftPad, 6 + topH + 8.0, availW, botH);
+        _filesWindow.frame    = CGRectMake(leftPad, 14, availW, availH * 0.88);
+        _monitorWindow.frame  = CGRectMake(leftPad, 22, availW, availH * 0.88);
+    }
     for (UKWindowView *win in _allWindows) {
-        if (win.isMaximized) {
-            win.frame = CGRectMake(4, 4, ws.width - 8, ws.height - 8);
-            continue;
-        }
-        if (isLandscape) {
-            if (win == _terminalWindow) {
-                win.frame = CGRectMake(leftPad, 6, availW * 0.98, availH * 0.97);
-            } else {
-                win.frame = CGRectMake(leftPad + 20, 14, availW * 0.90, availH * 0.90);
-            }
-        } else {
-            if (win == _terminalWindow) {
-                win.frame = CGRectMake(6, 6, availW, availH * 0.97);
-            } else {
-                win.frame = CGRectMake(6, 14, availW, availH * 0.92);
-            }
-        }
         win.restoredFrame = win.frame;
     }
+}
+
+- (void)toggleShowDesktop {
+    _showingCleanDesktop = !_showingCleanDesktop;
+    [UIView animateWithDuration:0.22 animations:^{
+        for (UKWindowView *w in self.allWindows) {
+            if (self.showingCleanDesktop) {
+                w.hidden = YES;
+            } else if (w == self.displayWindow || w == self.terminalWindow) {
+                w.hidden = NO;
+                w.isMinimized = NO;
+            }
+        }
+    }];
 }
 
 - (void)openQuadWorkspace {
@@ -621,9 +650,18 @@
     } else if ([act isEqualToString:@"win:monitor"]) {
         [self showAndFocusWindow:_monitorWindow];
         [_systemMonitorView refreshTelemetry];
-    } else if ([act isEqualToString:@"app:glimmer"]) {
+    } else if ([act isEqualToString:@"app:fbdesktop"]) {
+        _showingCleanDesktop = NO;
         [self showAndFocusWindow:_displayWindow];
-        [[UKKernelBridge sharedBridge] execCommand:@"glimmer --no-sound" completion:^(NSString *o, NSString *e, int c) {}];
+        [[UKKernelBridge sharedBridge] execCommand:@"killall glimmer 2>/dev/null; pgrep -x uk-fb-desktop >/dev/null || (nohup /usr/local/bin/uk-fb-desktop >/dev/null 2>&1 &)" completion:^(NSString *o, NSString *e, int c) {}];
+    } else if ([act isEqualToString:@"app:busybox"]) {
+        _showingCleanDesktop = NO;
+        [self showAndFocusWindow:_terminalWindow];
+        [_terminalView runCommandInActiveTab:@"busybox | head -n 18 && echo '=== BusyBox 305 Applets Ready ===' && busybox --list | paste - - - - - - | head -n 12"];
+    } else if ([act isEqualToString:@"app:glimmer"]) {
+        _showingCleanDesktop = NO;
+        [self showAndFocusWindow:_displayWindow];
+        [[UKKernelBridge sharedBridge] execCommand:@"killall uk-fb-desktop 2>/dev/null; nohup glimmer --no-sound >/dev/null 2>&1 &" completion:^(NSString *o, NSString *e, int c) {}];
     } else if ([act isEqualToString:@"app:htop"]) {
         [self showAndFocusWindow:_terminalWindow];
         [_terminalView openNewTabWithCommand:@"htop" title:@"htop"];
@@ -659,12 +697,15 @@
     [overlay addSubview:grid];
 
     NSArray<NSDictionary *> *apps = @[
-        @{@"title": @"🖥 Debian 终端 (Bash 5.2 / 多标签 vsock PTY)", @"cmd": @"win:terminal"},
-        @{@"title": @"🎮 Glimmer Meadow (/dev/fb0 帧缓冲图形游戏)", @"cmd": @"app:glimmer"},
-        @{@"title": @"📂 Thunar 文件管理器 (实时浏览修改 Debian 根文件系统)", @"cmd": @"win:files"},
-        @{@"title": @"📊 htop 交互式进程监控器 (新终端标签运行)", @"cmd": @"app:htop"},
-        @{@"title": @"📝 Vim 文本编辑器 (打开 ~/README)", @"cmd": @"pty:vim.tiny /home/user/README"},
-        @{@"title": @"🪟 Tmux 终端复用工作台", @"cmd": @"pty:tmux"},
+        @{@"title": @"🖥 Debian 13 图形桌面环境 (系统仪表盘 / 2048游戏 / 触控画板 / 计算器)", @"cmd": @"app:fbdesktop"},
+        @{@"title": @"🧰 BusyBox 全家桶 (305 个内置 Linux 工具 + tree / bc / xxd / vi)", @"cmd": @"app:busybox"},
+        @{@"title": @"🌀 Neofetch 系统全景信息 & 硬件概览", @"cmd": @"pty:neofetch && exec bash"},
+        @{@"title": @"📦 Pkg 应用包管理器 (查看内置软件 & 在线 apt 安装)", @"cmd": @"pty:pkg list && exec bash"},
+        @{@"title": @"🚀 Sysbench-Lite 处理器与内存带宽基准测试", @"cmd": @"pty:sysbench-lite && exec bash"},
+        @{@"title": @"🌐 虚拟网卡 eth0 (SLIRP NAT) 连通性与 Ping 测试", @"cmd": @"pty:ip -4 addr show eth0 && ping -c 3 10.0.2.2 && exec bash"},
+        @{@"title": @"🎮 Glimmer Meadow (/dev/fb0 帧缓冲 3D 游戏)", @"cmd": @"app:glimmer"},
+        @{@"title": @"📂 Debian 文件管理器 (实时浏览修改根文件系统与 /data)", @"cmd": @"win:files"},
+        @{@"title": @"📊 htop 交互式进程监控器 (新终端标签页)", @"cmd": @"app:htop"},
         @{@"title": @"🔬 Linux 7.3.4 内核与协程监控面板", @"cmd": @"win:monitor"}
     ];
 
@@ -845,6 +886,38 @@
     if (state == UKKernelStateRunning && !_didRunBootHook) {
         _didRunBootHook = YES;
         [self dismissBootSplashOverlayIfNeeded];
+
+        // 1. Auto-launch the /dev/fb0 graphical desktop environment (uk-fb-desktop)
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(250 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
+            [[UKKernelBridge sharedBridge] execCommand:@"nohup /usr/local/bin/uk-fb-desktop >/dev/null 2>&1 &" completion:^(NSString *o, NSString *e, int c) {}];
+            [self.terminalView runCommandInActiveTab:@"neofetch"];
+        });
+
+        // 2. Run automated verification suite and write Documents/autotest_report.txt
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1800 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
+            NSString *verifyCmd =
+                @"echo '=== AUTOTEST START ===' && "
+                 "uname -a && "
+                 "echo 'BUSYBOX_PATH='$(which busybox) && "
+                 "echo 'BUSYBOX_APPLETS='$(busybox --list | wc -l) && "
+                 "echo 'BC_TEST='$(echo '6*7' | busybox bc) && "
+                 "sysbench-lite && "
+                 "pkg list | head -n 5 && "
+                 "ip -4 addr show eth0 && "
+                 "ping -c 1 -W 1 10.0.2.2 && "
+                 "echo 'FB_DESKTOP_PID='$(pgrep -x uk-fb-desktop) && "
+                 "echo '=== AUTOTEST PASS ==='";
+            [[UKKernelBridge sharedBridge] execCommand:verifyCmd completion:^(NSString *stdoutText, NSString *stderrText, int exitCode) {
+                BOOL fbAttached = [UKKernelBridge sharedBridge].isFramebufferAttached;
+                CGSize fbSz = [UKKernelBridge sharedBridge].framebufferSize;
+                NSString *report = [NSString stringWithFormat:@"EXIT_CODE=%d\nFB_ATTACHED=%d (%.0fx%.0f)\n%@\n%@\n",
+                                    exitCode, fbAttached ? 1 : 0, fbSz.width, fbSz.height, stdoutText ?: @"", stderrText ?: @""];
+                NSString *docDir = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+                NSString *reportPath = [docDir stringByAppendingPathComponent:@"autotest_report.txt"];
+                [report writeToFile:reportPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
+            }];
+        });
+
         NSArray<NSString *> *args = [NSProcessInfo processInfo].arguments;
         if ([args containsObject:@"--demo-commands"]) {
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(400 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{

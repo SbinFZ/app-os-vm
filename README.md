@@ -13,6 +13,7 @@
 [![Distro](https://img.shields.io/badge/RootFS-Debian%2013%20(Trixie)%20arm64-A81D33?logo=debian&logoColor=white)](https://www.debian.org/)
 [![Architecture](https://img.shields.io/badge/Runtime-wasm2c%20%2B%20ARM64%20Coroutines-3B82F6)](Sources/Core/UKKernelBridge.m)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981.svg)](LICENSE)
+[![Community: LINUX DO](https://img.shields.io/badge/Community-LINUX%20DO-FFB000?logo=discourse&logoColor=white)](https://linux.do/)
 
 [**English**](#1-overview-english) · [**中文介绍**](#2-项目介绍-中文) · [**Live Preview / 动态预览**](#-live-preview--动态效果预览) · [**Architecture / 核心架构**](#-system-architecture--系统架构) · [**Quick Start / 快速开始**](#-quick-start--快速构建与安装)
 
@@ -220,6 +221,7 @@ xcrun simctl launch booted dev.unkernel.debian.ios
 - **[unkernel.dev](https://unkernel.dev/)**: For pioneering the WebAssembly Linux kernel (`arch/wasm` Sv48 MMU), `kwemu` AArch64 emulator, and paravirtual device specifications (`kwblk`, `kwfb`, `kwinput`, `kwvsock`, `kwtty`).
 - **[WABT (WebAssembly Binary Toolkit)](https://github.com/WebAssembly/wabt)**: For `wasm2c` and the `wasm-rt` C runtime.
 - **[Debian Project](https://www.debian.org/)**: For the Debian 13 (Trixie) `arm64` userland.
+- **[LINUX DO](https://linux.do/)**: 感谢 [LINUX DO 社区](https://linux.do/) 的技术交流与开源支持（友情链接：[https://linux.do/](https://linux.do/)）。
 
 ---
 

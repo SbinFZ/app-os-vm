@@ -1,20 +1,20 @@
 {
 	"abi": 4,
-	"base": "base-3e84a588eb84c31b",
+	"base": "base-ef17bde420866ee4",
 	"distros": [
 		{
 			"name": "alpine",
 			"file": "alpine.erofs",
 			"size": 4046848,
-			"sha256": "4253fdcaf3fe289f6a48eb565b5ca1eb43e147e6b9d9985ffbca865b3984a9a8",
-			"image": "alpine-3.24.4-ec18c6bbda42c6ed"
+			"sha256": "22e7226a1025ae2bdac7bc82c3508f037c20f73056fe0c8e8b1ae8c0a93b4095",
+			"image": "alpine-3.24.4-328110ac224f95c9"
 		},
 		{
 			"name": "debian",
 			"file": "debian.erofs",
-			"size": 77819904,
-			"sha256": "18e863fd85a63b26f1b017ad76f560f169e8dde74619f0378f72bfaae22db30d",
-			"image": "debian-13.7-19d99edab284a175"
+			"size": 77791232,
+			"sha256": "3287d779063081d036e1e616ef0b41c601736ad46ad778ad048644a26eaa7450",
+			"image": "debian-13.7-d52108f96c62d403"
 		}
 	]
 }
