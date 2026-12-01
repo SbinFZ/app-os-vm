@@ -243,6 +243,29 @@ The resulting `build/UnkernelDebian.ipa` can be installed directly via **AltStor
 
 ---
 
+## 🔒 Hardware Sandbox Boundaries & Platform Roadmap / 硬件边界分析与跨平台规划
+
+### 1. Can This App Replace Hardware Multi-Tools (e.g., Flipper Zero)? / 本应用能否替代 Flipper Zero 等硬件工具？
+
+**Short Answer: No.** The virtual Linux kernel does **not** directly drive the phone's physical hardware. Guest Debian runs inside an unprivileged user-space sandbox (`Sources/Core/UKKernelBridge.m`) completely isolated from underlying silicon. The paravirtual device layer exposes only a virtual block device (`kwblk`), framebuffer (`kwfb`), input queue (`kwinput`), and virtual console/socket (`kwvsock`/`kwtty`), while `Sources/Core/UKNetStack.m` translates guest Ethernet frames into standard iOS user-space BSD socket requests via SLIRP NAT. Even with custom host-side bridges, the app remains bound by iOS system entitlements and physical antenna hardware:
+
+- **Missing Dedicated RF Transceivers & GPIO Pins / 缺失专用物理射频与引脚**: Flipper Zero relies on Sub-1GHz radio transceivers (300–928 MHz), 125 kHz LF RFID coils, infrared (IR) TX/RX LEDs, and physical GPIO / 1-Wire pins. iPhone hardware physically lacks these antennas and pins; software cannot synthesize those physical signals.
+- **No Wi-Fi Monitor Mode or Frame Injection / 无线网卡不支持监听与注入**: The iPhone Wi-Fi chipset is strictly locked down by Apple firmware and exposes no raw 802.11 frame interface to third-party apps. Tools inside Debian can initiate standard TCP/UDP network connections, but cannot capture over-the-air handshakes or inject management frames.
+- **System-Restricted Bluetooth & NFC / 蓝牙与近场通信受系统限制**: iOS only permits standard BLE GATT scanning and characteristic read/write via `CoreBluetooth`, prohibiting raw HCI controller takeover (`hci0`) or arbitrary advertisement spoofing. Similarly, `CoreNFC` restricts low-level sector access and arbitrary card UID emulation.
+- **No Raw USB Device Passthrough / 外接硬件无法直通虚拟内核**: Even if an external radio dongle is plugged into the USB-C port, the iOS app sandbox does not grant raw USB device passthrough or custom USB HID gadget emulation to the guest Linux kernel.
+
+**Feasible Portable Debugging Extensions via Host Bridging / 可通过宿主层桥接实现的随身调试能力**:
+- **LAN Protocol Debugging & Probing / 局域网协议调试与探测**: Over the existing `UKNetStack` user-space network stack, Debian can natively run standard TCP/UDP port scanners, service probes, DNS diagnostics, and SSH/TLS terminal tools.
+- **Standard BLE GATT Debugger / 标准低功耗蓝牙调试器**: By bridging iOS `CoreBluetooth` over `virtio-vsock` or a virtual serial port, Linux user-space tools can inspect nearby BLE peripherals and test GATT characteristic reads/writes.
+- **Portable Console for External MCU Nodes / 外置微控制器开发板的随身主控**: The phone can connect to external MCU boards (such as ESP32 / Sub-GHz modules) over BLE or Wi-Fi TCP/UDP, using Debian on the phone for graphical UI and script orchestration while offloading physical RF operations to the external board.
+
+### 2. Platform Roadmap (Android Support) / 平台规划（关于 Android）
+
+- **iOS / iPadOS First**: The project currently focuses on native iOS and iPadOS (`wasm2c` static compilation + ARM64 coroutine switching).
+- **No Immediate Android Plan / 当前暂无安卓计划**: There is no active plan for an Android version at this stage, though an Android port (`JNI` + `Bionic` ARM64 coroutine bridge) remains technically possible in the future depending on actual community and personal interest (**当前还没有安卓的计划，但后续有可能，看实际的兴趣走向**).
+
+---
+
 ## 🙏 Acknowledgments / 致谢
 
 - **[unkernel.dev](https://unkernel.dev/)**: For pioneering the WebAssembly Linux kernel (`arch/wasm` Sv48 MMU), `kwemu` AArch64 emulator, and paravirtual device specifications (`kwblk`, `kwfb`, `kwinput`, `kwvsock`, `kwtty`).
